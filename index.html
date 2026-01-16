@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TastyBites | Order Delicious Food</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #ef4f5f; 
+            --secondary-color: #1c1c1c;
+            --background-color: #f8f8f8;
+            --white: #ffffff;
+            --gray: #696969;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--background-color); color: #1c1c1c; overflow-x: hidden; }
+
+        /* --- Navigation --- */
+        header {
+            background-color: transparent;
+            padding: 1rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 2.2rem; font-weight: 800; color: var(--white); text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+        .cart-btn {
+            background: rgba(0,0,0,0.3); color: white; border: 1px solid white;
+            padding: 0.6rem 1.5rem; border-radius: 8px; cursor: pointer;
+            font-weight: 600; transition: 0.3s; backdrop-filter: blur(5px);
+        }
+        .cart-btn:hover { background: white; color: var(--primary-color); }
+
+        /* --- Hero Section & Carousel --- */
+        .hero-container { position: relative; height: 500px; overflow: hidden; }
+        .item img { width: 100%; height: 500px; object-fit: cover; filter: brightness(0.4); }
+
+        .hero-content {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10; text-align: center; width: 90%; max-width: 800px; color: white;
+        }
+        .hero-content h1 { font-size: 3.5rem; margin-bottom: 0.5rem; }
+        .hero-content p { font-size: 1.5rem; margin-bottom: 2rem; }
+
+        .search-box {
+            background: white; padding: 10px 20px; border-radius: 12px;
+            display: flex; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .search-box input { border: none; outline: none; padding: 10px; width: 100%; font-size: 1.1rem; margin-left: 10px; }
+        .search-box i { color: var(--primary-color); }
+
+        /* --- Menu Section --- */
+        .container { max-width: 1200px; margin: 3rem auto; padding: 0 1rem; }
+        .section-title { margin-bottom: 2rem; font-size: 2.2rem; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .food-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            transition: 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .food-card:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+
+        .food-img-container { position: relative; width: 100%; height: 200px; background: #eee; }
+        .food-img { width: 100%; height: 100%; object-fit: cover; }
+        .food-tag {
+            position: absolute; top: 10px; right: 10px;
+            background: var(--primary-color); color: white;
+            padding: 4px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: bold;
+        }
+
+        .food-info { padding: 1.2rem; }
+        .food-info h3 { font-size: 1.2rem; margin-bottom: 5px; }
+        .food-desc { color: var(--gray); font-size: 0.9rem; height: 40px; overflow: hidden; margin-bottom: 15px; }
+
+        .price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 1.3rem; font-weight: 700; }
+        .add-btn { 
+            background: white; color: var(--primary-color); border: 1px solid var(--primary-color);
+            padding: 6px 20px; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .add-btn:hover { background: var(--primary-color); color: white; }
+
+        /* --- Cart Modal --- */
+        .cart-modal {
+            position: fixed; top: 0; right: -100%; width: 380px; height: 100%;
+            background: white; z-index: 2000; padding: 25px; transition: 0.4s;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+        }
+        .cart-modal.active { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1500; }
+        .overlay.active { display: block; }
+
+        /* --- Professional Footer --- */
+        footer { background: #0c0c0c; color: #fff; padding: 60px 10% 30px; margin-top: 50px; }
+        .footer-top { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 40px; 
+            padding-bottom: 40px;
+            border-bottom: 1px solid #333;
+        }
+        .footer-logo { font-size: 1.8rem; font-weight: 800; color: var(--white); margin-bottom: 15px; }
+        .footer-section h4 { font-size: 1.1rem; margin-bottom: 20px; letter-spacing: 2px; color: #888; text-transform: uppercase; }
+        .footer-section ul { list-style: none; }
+        .footer-section ul li { margin-bottom: 10px; font-size: 0.95rem; color: #bbb; cursor: pointer; transition: 0.3s; }
+        .footer-section ul li:hover { color: var(--primary-color); transform: translateX(5px); }
+
+        .footer-feedback { background: #1a1a1a; padding: 20px; border-radius: 10px; }
+        .footer-feedback input, .footer-feedback textarea { 
+            width: 100%; padding: 12px; margin-bottom: 12px; background: #222; border: 1px solid #333; color: white; border-radius: 6px; outline: none;
+        }
+        .footer-feedback textarea { height: 70px; resize: none; }
+        .footer-btn { 
+            background: var(--primary-color); color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-weight: 700; cursor: pointer;
+        }
+        .footer-bottom { text-align: center; padding-top: 30px; color: #666; font-size: 0.85rem; }
+
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .cart-modal { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">TastyBites</div>
+        <button class="cart-btn" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <section class="hero-container">
+        <div class="owl-carousel owl-theme">
+            <div class="item"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1350&q=80"></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1350&q=80"></div>
+            <div class="item"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1350&q=80"></div>
+        </div>
+        <div class="hero-content">
+            <h1>TastyBites</h1>
+            <p>Freshly cooked meals delivered to your doorstep</p>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" onkeyup="searchFood()" placeholder="Search for your favorite dish...">
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title">Popular Near You</h2>
+        <div class="menu-grid" id="menu-container"></div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-modal" id="cart-modal">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>My Cart</h2>
+            <i class="fas fa-times" onclick="toggleCart()" style="cursor:pointer; font-size: 1.5rem;"></i>
+        </div>
+        <div id="cart-items"></div>
+        <div style="border-top: 2px solid #eee; padding-top: 15px;">
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+                <span>Total Amount:</span> <span id="total-price">$0.00</span>
+            </div>
+            <button class="footer-btn" style="margin-top: 15px; padding: 18px;" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+            <div class="footer-section">
+                <div class="footer-logo">TastyBites</div>
+                <p style="color: #888; line-height: 1.6;">Your favorite food delivery partner. Bringing flavors from the best kitchens to your home.</p>
+                <div style="margin-top: 20px; font-size: 1.5rem;">
+                    <i class="fab fa-facebook-square" style="margin-right: 15px; cursor: pointer;"></i>
+                    <i class="fab fa-instagram" style="margin-right: 15px; cursor: pointer;"></i>
+                    <i class="fab fa-twitter" style="cursor: pointer;"></i>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li>About Us</li>
+                    <li>Careers</li>
+                    <li>Partner with us</li>
+                    <li>Terms & Conditions</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li>Help Center</li>
+                    <li>Safety Information</li>
+                    <li>Refund Policy</li>
+                    <li>Contact Support</li>
+                </ul>
+            </div>
+            <div class="footer-section footer-feedback">
+                <h4>Feedback</h4>
+                <form id="fbForm">
+                    <input type="text" id="fbName" placeholder="Your Name" required>
+                    <textarea id="fbMsg" placeholder="How was your experience?" required></textarea>
+                    <button type="submit" class="footer-btn">Submit</button>
+                </form>
+                <div id="fb-msg" style="display:none; color: #2ecc71; text-align: center; font-weight: bold;">
+                    <i class="fas fa-check-circle"></i> Sent Successfully!
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 TastyBites. All rights reserved. | Lucknow, Uttar Pradesh
+        </div>
+    </footer>
+
+    
+
+    <script>
+        $(document).ready(function(){
+            $(".owl-carousel").owlCarousel({
+                items: 1, loop: true, autoplay: true, autoplayTimeout: 4500,
+                animateOut: 'fadeOut', dots: false, nav: false
+            });
+        });
+
+        const menuItems = [
+            { id: 1, name: "Double Cheese Burger", desc: "Two beef patties with melting cheese and fresh lettuce", price: 10.99, tag: "Best Seller", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=60" },
+            { id: 2, name: "Italian Thin Crust Pizza", desc: "Fresh basil, tomatoes, and extra virgin mozzarella", price: 15.50, tag: "Hot", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=60" },
+            { id: 3, name: "Chicken Alfredo Pasta", desc: "Creamy white sauce with grilled chicken and parmesan", price: 13.00, tag: "Chef's Special", img: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=500&q=60" },
+            { id: 4, name: "Veggie Taco Platter", desc: "Soft corn tortillas with avocado and spicy beans", price: 9.50, tag: "Veg", img: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=60" },
+            { id: 5, name: "Grilled BBQ Ribs", desc: "Slow cooked ribs with smoky hickory sauce", price: 19.99, tag: "Premium", img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=60" },
+            { id: 6, name: "Loaded Nachos", desc: "Crispy chips with cheese, olives and jalapenos", price: 7.99, tag: "Snacks", img: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=500&q=60" }
+        ];
+
+        let cart = [];
+
+        function renderMenu(items) {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = items.map(item => `
+                <div class="food-card">
+                    <div class="food-img-container">
+                        <img src="${item.img}" class="food-img" onerror="this.src='https://via.placeholder.com/300x200?text=Food'">
+                        <span class="food-tag">${item.tag}</span>
+                    </div>
+                    <div class="food-info">
+                        <h3>${item.name}</h3>
+                        <p class="food-desc">${item.desc}</p>
+                        <div class="price-row">
+                            <span class="price">$${item.price.toFixed(2)}</span>
+                            <button class="add-btn" onclick="addToCart(${item.id})">Add +</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchFood() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            renderMenu(menuItems.filter(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
+        }
+
+        function addToCart(id) {
+            const item = menuItems.find(i => i.id === id);
+            const exists = cart.find(i => i.id === id);
+            if(exists) exists.qty++; else cart.push({...item, qty: 1});
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('total-price').innerText = `$${cart.reduce((s, i) => s + (i.price * i.qty), 0).toFixed(2)}`;
+            const itemsDiv = document.getElementById('cart-items');
+            if(cart.length === 0) {
+                itemsDiv.innerHTML = `<p style="text-align:center; color:#999; margin-top:50px;">Your cart is empty!</p>`;
+            } else {
+                itemsDiv.innerHTML = cart.map(i => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; background:#f9f9f9; padding:10px; border-radius:8px;">
+                        <div><b>${i.name}</b><br><small>$${i.price} x ${i.qty}</small></div>
+                        <div style="font-weight:bold">$${(i.price * i.qty).toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-modal').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function checkout() { 
+            if(cart.length === 0) return alert("Cart is empty!");
+            alert("🚀 Order Placed Successfully! Your food is being prepared."); 
+            cart = []; 
+            updateUI(); 
+            toggleCart(); 
+        }
+
+        document.getElementById('fbForm').onsubmit = (e) => {
+            e.preventDefault();
+            document.getElementById('fbForm').style.display = 'none';
+            document.getElementById('fb-msg').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('fbForm').style.display = 'block';
+                document.getElementById('fb-msg').style.display = 'none';
+                document.getElementById('fbForm').reset();
+            }, 3000);
+        };
+
+        renderMenu(menuItems);
+    </script>
+</body>
+</html>
